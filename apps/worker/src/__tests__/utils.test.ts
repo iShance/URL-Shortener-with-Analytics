@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { parseDevice, parseBrowser, nanoid, checkRateLimit } from '../utils';
+import { parseDevice, parseBrowser, nanoid, checkRateLimit, hashPassword, verifyPassword } from '../utils';
 
 describe('parseDevice', () => {
   it('detects mobile', () => {
     expect(parseDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 16_0)')).toBe('mobile');
-    expect(parseDevice('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36')).toBe('mobile');
+    expect(parseDevice('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Mobile Safari/537.36')).toBe('mobile');
   });
 
   it('detects tablet', () => {
@@ -78,5 +78,23 @@ describe('checkRateLimit', () => {
     const key = `test:reset:${Date.now()}`;
     expect(checkRateLimit(key, 1, 10)).toBe(true);
     expect(checkRateLimit(key, 1, 10)).toBe(false);
+  });
+});
+
+describe('hashPassword / verifyPassword', () => {
+  it('hashes and verifies a password', async () => {
+    const hash = await hashPassword('hello123');
+    expect(hash).toContain(':');
+    expect(await verifyPassword('hello123', hash)).toBe(true);
+  });
+
+  it('rejects wrong password', async () => {
+    const hash = await hashPassword('correct');
+    expect(await verifyPassword('wrong', hash)).toBe(false);
+  });
+
+  it('produces different hashes each time', async () => {
+    const [a, b] = await Promise.all([hashPassword('same'), hashPassword('same')]);
+    expect(a).not.toBe(b);
   });
 });

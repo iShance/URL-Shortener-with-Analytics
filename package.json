@@ -6,6 +6,9 @@
     "packages/*"
   ],
   "scripts": {
+    "test": "npm run test -w apps/worker -- --reporter=verbose && npm run test -w apps/web",
+    "test:worker": "npm run test -w apps/worker",
+    "test:web": "npm run test -w apps/web",
     "dev:web": "npm run dev -w apps/web",
     "dev:worker": "npm run dev -w apps/worker",
     "build:web": "npm run build -w apps/web",
