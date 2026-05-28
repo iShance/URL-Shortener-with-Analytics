@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useAuth } from '@/lib/auth';
-import { login } from '@/lib/api';
+import { useAuth } from '../lib/auth';
+import { login } from '../lib/api';
 import { LinkIcon } from 'lucide-react';
 
 export default function Login() {

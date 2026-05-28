@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getLinks, createLink, deleteLink, SHORT_DOMAIN, type Link } from '@/lib/api';
-import { useToast } from '@/components/Toast';
-import ConfirmDialog from '@/components/ConfirmDialog';
+import { getLinks, createLink, deleteLink, SHORT_DOMAIN, type Link } from '../lib/api';
+import { useToast } from '../components/Toast';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { QRCodeSVG } from 'qrcode.react';
 import { LinkIcon, Trash2, BarChart3, Copy, Check, Plus, X, AlertTriangle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';

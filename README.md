@@ -5,17 +5,21 @@ Create short links, share them, and track detailed click analytics through a das
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
+<!-- markdownlint-disable MD060 -->
+
+| Layer    | Technology                                        |
+| -------- | -------------------------------------------------- |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, Recharts |
-| Backend | Cloudflare Workers (Hono), `@planetscale/database` |
-| Cache | Cloudflare KV Store |
-| Database | MySQL (via PlanetScale HTTP driver) |
-| Auth | JWT (jose) |
+| Backend  | Cloudflare Workers (Hono), `@planetscale/database` |
+| Cache    | Cloudflare KV Store                               |
+| Database | MySQL (via PlanetScale HTTP driver)               |
+| Auth     | JWT (jose)                                        |
+
+<!-- markdownlint-enable MD060 -->
 
 ## Project Structure
 
-```
+```text
 url-shortener/
 ├── apps/
 │   ├── web/          React dashboard — Cloudflare Pages
@@ -57,7 +61,7 @@ DATABASE_URL="mysql://user:pass@host/db" npm run seed
 
 Create `apps/worker/.dev.vars`:
 
-```
+```env
 DATABASE_URL="mysql://user:pass@host/db"
 JWT_SECRET="your-secret-password"
 SHORT_DOMAIN="localhost:8787"
@@ -65,7 +69,7 @@ SHORT_DOMAIN="localhost:8787"
 
 Create `apps/web/.env`:
 
-```
+```env
 VITE_API_URL="http://localhost:8787"
 VITE_SHORT_DOMAIN="localhost:8787"
 ```
@@ -95,6 +99,7 @@ npm run build:web
 ## Features
 
 ### Link Management
+
 - Create short links with auto-generated or custom slugs
 - Set expiration dates
 - Password-protect individual links
@@ -102,6 +107,7 @@ npm run build:web
 - Delete links
 
 ### Redirect Flow
+
 1. Visitor hits `go.ishance.com/{slug}`
 2. Worker checks KV cache (single-digit ms)
 3. On miss, falls back to MySQL, populates KV
@@ -109,6 +115,7 @@ npm run build:web
 5. Async analytics event logged to MySQL
 
 ### Analytics per Link
+
 - Total clicks
 - Clicks over time (line chart)
 - Top countries (pie chart)
@@ -118,6 +125,7 @@ npm run build:web
 - Recent click list with timestamps
 
 ### Security
+
 - JWT-based auth for dashboard & API
 - In-memory rate limiting (50 req/s for redirects, 200 req/s for API)
 - Password-hashed link protection (PBKDF2 via Web Crypto)
@@ -128,7 +136,7 @@ npm run build:web
 All API routes require `Authorization: Bearer <token>` except login.
 
 | Method | Path | Description |
-|--------|------|-------------|
+| ------ | ---- | ----------- |
 | POST | `/api/auth/login` | Auth with JWT_SECRET |
 | GET | `/api/links` | List all links with click counts |
 | POST | `/api/links` | Create a short link |

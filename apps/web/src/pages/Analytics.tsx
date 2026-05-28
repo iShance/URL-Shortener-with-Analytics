@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getAnalytics, getLink, SHORT_DOMAIN, type AnalyticsData, type Link as LinkType } from '@/lib/api';
+import { getAnalytics, getLink, SHORT_DOMAIN, type AnalyticsData, type Link as LinkType } from '../lib/api';
 import { ArrowLeft, MousePointerClick, Globe, Monitor, Chrome, ExternalLink } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,

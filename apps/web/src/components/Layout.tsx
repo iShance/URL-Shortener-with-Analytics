@@ -1,5 +1,5 @@
 import { Outlet, Link } from 'react-router-dom';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '../lib/auth';
 import { LogOut, ExternalLink, BarChart3 } from 'lucide-react';
 
 export default function Layout() {

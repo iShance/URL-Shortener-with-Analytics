@@ -2,8 +2,16 @@ import { connect, type Connection } from '@planetscale/database';
 
 let db: Connection | null = null;
 
+const fetchWithoutCache: typeof fetch = (input, init) => {
+  if (init && 'cache' in init) {
+    const { cache: _cache, ...rest } = init as RequestInit;
+    return fetch(input, rest);
+  }
+  return fetch(input, init);
+};
+
 export function getDb(url: string): Connection {
-  if (!db) db = connect({ url });
+  if (!db) db = connect({ url, fetch: fetchWithoutCache });
   return db;
 }
 

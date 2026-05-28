@@ -4,7 +4,7 @@ compatibility_date = "2024-10-01"
 
 [[kv_namespaces]]
 binding = "KV"
-id = ""
+id = "local_dev_placeholder"
 
 [vars]
 DATABASE_URL = ""

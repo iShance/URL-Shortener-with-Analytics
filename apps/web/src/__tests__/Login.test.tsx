@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { AuthProvider } from '@/lib/auth';
-import Login from '@/pages/Login';
+import { AuthProvider } from '../lib/auth';
+import Login from '../pages/Login';
 
 function renderLogin() {
   return render(

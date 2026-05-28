@@ -2,12 +2,12 @@ import { describe, it, expect, beforeAll } from 'vitest';
 
 const WORKER_URL = 'http://localhost:8787';
 
-async function fetchJson(path: string, init?: RequestInit) {
+async function fetchJson<T = any>(path: string, init?: RequestInit) {
   const res = await fetch(`${WORKER_URL}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
-  return { status: res.status, body: await res.json() };
+  return { status: res.status, body: (await res.json()) as T };
 }
 
 describe.skip('API routes (requires running worker)', () => {
