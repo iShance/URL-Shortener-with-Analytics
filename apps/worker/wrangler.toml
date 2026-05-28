@@ -1,0 +1,18 @@
+name = "url-shortener-worker"
+main = "src/index.ts"
+compatibility_date = "2024-10-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = ""
+
+[vars]
+DATABASE_URL = ""
+JWT_SECRET = ""
+SHORT_DOMAIN = "go.ishance.com"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+[env.development]
+vars = { ENVIRONMENT = "development" }
