@@ -6,6 +6,8 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "node tools/dev.mjs",
+    "dev:db": "node tools/dev-db/server.mjs",
     "test": "npm run test -w apps/worker && npm run test -w apps/web",
     "dev:web": "npm run dev -w apps/web",
     "dev:worker": "npm run dev -w apps/worker",

@@ -10,6 +10,8 @@ id = "local_dev_placeholder"
 DATABASE_URL = ""
 JWT_SECRET = ""
 SHORT_DOMAIN = "go.ishance.com"
+# Local-dev only: set to "true" in .dev.vars to drop the dashboard password.
+AUTH_DISABLED = "false"
 
 [env.production]
 vars = { ENVIRONMENT = "production" }

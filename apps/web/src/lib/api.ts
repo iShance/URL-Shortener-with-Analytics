@@ -54,6 +54,10 @@ export interface AnalyticsData {
   total: number;
 }
 
+export function getHealth(): Promise<{ status: string; authRequired?: boolean }> {
+  return request('/api/health');
+}
+
 export function login(password: string): Promise<{ token: string }> {
   return request('/api/auth/login', {
     method: 'POST',

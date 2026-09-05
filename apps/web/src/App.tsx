@@ -13,7 +13,17 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+
+  // Wait for the API to say whether a password is needed, so the login screen
+  // never flashes on a passwordless setup.
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500">
+        Loading...
+      </div>
+    );
+  }
 
   return (
     <Routes>

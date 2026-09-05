@@ -26,6 +26,9 @@ url-shortener/
 │   └── worker/       Edge worker — redirects + REST API + analytics
 ├── packages/
 │   └── db/           Schema, migrations, seed scripts
+├── tools/
+│   ├── dev.mjs       Runs db + worker + web together (npm run dev)
+│   └── dev-db/       Local PlanetScale-over-HTTP API backed by SQLite
 └── README.md
 ```
 
@@ -33,58 +36,89 @@ url-shortener/
 
 ### Prerequisites
 
-- Node.js 18+
-- MySQL database (or PlanetScale account)
-- Cloudflare account (for KV + Workers + Pages)
+- Node.js 22+ (the local database uses the built-in `node:sqlite`)
+- Cloudflare account — only needed to *deploy*, not to run locally
 
-### 1. Install
+### Local development (nothing to install)
 
 ```bash
 npm install
+npm run dev
 ```
 
-### 2. Database
+That starts three processes and streams their logs together:
 
-Create a MySQL database, then:
+| Process | URL | What it is |
+| ------- | --- | ---------- |
+| `web` | <http://localhost:5173> | React dashboard (Vite) |
+| `worker` | <http://localhost:8788> | Redirects + REST API (Wrangler/Miniflare, KV simulated) |
+| `db` | <http://127.0.0.1:3900> | Local database (see below) |
+
+Open <http://localhost:5173> — no sign-in, the dashboard opens straight away. The
+database seeds itself on first run with 10 sample links and ~30 days of click
+history, so the dashboard and analytics charts have data immediately.
+
+#### The dashboard password
+
+`apps/worker/.dev.vars` ships with `AUTH_DISABLED=true`, which turns off the login
+screen and the API's `Authorization` check for local development. `/api/health`
+reports this as `authRequired`, and the dashboard skips its login screen when the
+API says no password is needed.
+
+To develop *with* the password instead, set `AUTH_DISABLED=false` in
+`apps/worker/.dev.vars`, restart (`npm run dev`), and sign in with the value of
+`JWT_SECRET` (`dev-secret-please-change` by default).
+
+> **Deployed instances keep the password.** `AUTH_DISABLED` is `"false"` in
+> `wrangler.toml`, and `.dev.vars` is local-only and gitignored. Setting it to
+> `"true"` on a deployed worker would leave the whole API — create, edit and
+> delete — open to anyone.
+
+Ctrl+C stops all three. `npm run dev:db`, `npm run dev:worker` and `npm run dev:web`
+still run each piece on its own.
+
+#### How the local database works
+
+The worker reaches MySQL through `@planetscale/database`, which speaks **HTTP**
+rather than the MySQL wire protocol — so a plain local `mysqld` is not enough on
+its own. [`tools/dev-db/server.mjs`](tools/dev-db/server.mjs) implements that same
+HTTP protocol against a SQLite file at `.dev-db/local.sqlite` (gitignored), so the
+whole stack runs offline with nothing to install.
+
+```bash
+node tools/dev-db/server.mjs --seed      # re-seed sample data
+node tools/dev-db/server.mjs --no-seed   # start empty
+rm -rf .dev-db                           # reset from scratch
+DEV_DB_VERBOSE=1 npm run dev             # log every SQL statement
+```
+
+Ports come from `DEV_DB_PORT`, `WORKER_PORT` and `WEB_PORT`. Changing the worker
+port also means updating `VITE_API_URL` in `apps/web/.env`.
+
+### Running against a real MySQL / PlanetScale database
+
+Create the schema and, optionally, sample data:
 
 ```bash
 DATABASE_URL="mysql://user:pass@host/db" npm run migrate
-```
-
-Optionally seed with sample data:
-
-```bash
 DATABASE_URL="mysql://user:pass@host/db" npm run seed
 ```
 
-### 3. Environment
-
-Create `apps/worker/.dev.vars`:
+Then point `apps/worker/.dev.vars` at the PlanetScale HTTP endpoint instead of the
+local shim and run `npm run dev:worker` / `npm run dev:web`:
 
 ```env
-DATABASE_URL="mysql://user:pass@host/db"
+DATABASE_URL="mysql://user:pass@aws.connect.psdb.cloud/db"
 JWT_SECRET="your-secret-password"
-SHORT_DOMAIN="localhost:8787"
+SHORT_DOMAIN="localhost:8788"
 ```
 
-Create `apps/web/.env`:
+`apps/web/.env`:
 
 ```env
-VITE_API_URL="http://localhost:8787"
-VITE_SHORT_DOMAIN="localhost:8787"
+VITE_API_URL="http://localhost:8788"
+VITE_SHORT_DOMAIN="localhost:8788"
 ```
-
-### 4. Run
-
-```bash
-# Terminal 1 — Worker (redirect + API at :8787)
-npm run dev:worker
-
-# Terminal 2 — Dashboard (at :5173)
-npm run dev:web
-```
-
-Open `http://localhost:5173` and sign in with your `JWT_SECRET`.
 
 ## Deploy
 
@@ -126,17 +160,19 @@ npm run build:web
 
 ### Security
 
-- JWT-based auth for dashboard & API
+- JWT-based auth for dashboard & API (bypassed only when `AUTH_DISABLED=true`, for local dev)
 - In-memory rate limiting (50 req/s for redirects, 200 req/s for API)
 - Password-hashed link protection (PBKDF2 via Web Crypto)
 - Link expiry enforcement
 
 ## API
 
-All API routes require `Authorization: Bearer <token>` except login.
+All API routes require `Authorization: Bearer <token>` except login and health —
+unless the worker runs with `AUTH_DISABLED=true`, which is for local dev only.
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
+| GET | `/api/health` | Liveness, plus `authRequired` |
 | POST | `/api/auth/login` | Auth with JWT_SECRET |
 | GET | `/api/links` | List all links with click counts |
 | POST | `/api/links` | Create a short link |

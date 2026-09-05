@@ -11,6 +11,8 @@ type Env = {
     JWT_SECRET: string;
     SHORT_DOMAIN: string;
     ENVIRONMENT?: string;
+    /** Set to "true" for local dev to drop the dashboard password. Never set in production. */
+    AUTH_DISABLED?: string;
   };
 };
 
@@ -28,7 +30,11 @@ function rateLimit(c: any, max: number): boolean {
   return checkRateLimit(`rl:${ip}:${c.req.path}`, max, RATE_WINDOW_MS);
 }
 
-app.get('/api/health', (c) => c.json({ status: 'ok' }));
+function authDisabled(c: any): boolean {
+  return c.env.AUTH_DISABLED === 'true';
+}
+
+app.get('/api/health', (c) => c.json({ status: 'ok', authRequired: !authDisabled(c) }));
 
 app.post('/api/auth/login', async (c) => {
   const { password } = await c.req.json<{ password: string }>();
@@ -55,6 +61,10 @@ app.use('/api/*', async (c, next) => {
 
   if (!rateLimit(c, API_RATE_LIMIT)) {
     return c.json({ error: 'Too many requests' }, 429);
+  }
+
+  if (authDisabled(c)) {
+    return next();
   }
 
   const authHeader = c.req.header('Authorization');

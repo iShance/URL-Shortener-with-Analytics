@@ -3,7 +3,7 @@ import { useAuth } from '../lib/auth';
 import { LogOut, ExternalLink, BarChart3 } from 'lucide-react';
 
 export default function Layout() {
-  const { logout } = useAuth();
+  const { logout, authRequired } = useAuth();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -22,13 +22,15 @@ export default function Layout() {
                 Links
               </Link>
             </div>
-            <button
-              onClick={logout}
-              className="flex items-center gap-1 text-sm text-gray-600 hover:text-red-600"
-            >
-              <LogOut size={16} />
-              Logout
-            </button>
+            {authRequired && (
+              <button
+                onClick={logout}
+                className="flex items-center gap-1 text-sm text-gray-600 hover:text-red-600"
+              >
+                <LogOut size={16} />
+                Logout
+              </button>
+            )}
           </div>
         </div>
       </nav>
