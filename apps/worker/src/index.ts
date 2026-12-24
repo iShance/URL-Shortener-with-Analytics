@@ -151,13 +151,9 @@ app.put('/api/links/:id', async (c) => {
     expires_at: expiresAt ? new Date(expiresAt).toISOString() : undefined,
   });
 
-  if (original) {
-    await c.env.KV.put(kvKey(c.req.param('id')), original);
-  }
-
-  if (is_active === false) {
-    await c.env.KV.delete(kvKey(c.req.param('id')));
-  }
+  // Forget the cached copy: the next visit reads the link again, with its
+  // password and end date. Caching the bare address here dropped both.
+  await c.env.KV.delete(kvKey(c.req.param('id')));
 
   return c.json({ success: true });
 });
